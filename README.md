@@ -12,4 +12,4 @@ Group quiz games for a room with one projector. Kids answer by raising their lef
 - **Seven Years**: sell, store or plant before the famine
 - **Gideon's Clash**: one against one duels
 
-The site is in `site/` and needs no build step. Netlify publishes that folder. Questions are in `site/questions.js` and `site/questions2.js`. The six newest games are in `site/games2.js`.
+The site is in `site/` and needs no build step. Netlify publishes that folder. Questions are in `site/questions.js`, tagged [1] kids to [6] PhD. The six newest games are in `site/games2.js`.

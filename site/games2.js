@@ -19,7 +19,7 @@ walls:{title:'Nehemiah’s Walls',unit:'bricks',tag:'Battle',topic:'Nehemiah',qs
   art:()=>`<svg viewBox="0 0 200 150">${[0,1,2,3,4].map(y=>[0,1,2,3,4].map(x=>y===0&&(x===1||x===3)?'':`<rect x="${14+x*34+(y%2)*8}" y="${22+y*22}" width="31" height="19" rx="3" fill="${(x+y)%2?'#E08A4F':'#C96F3B'}"/>`).join('')).join('')}<circle cx="164" cy="28" r="15" fill="#C9D3E8"/><path d="M150 14l-16-8M148 28h-18" stroke="#FFC83D" stroke-width="5" stroke-linecap="round"/></svg>`,
   how:[['🔨','Build adds bricks to your wall. Safe and steady.'],['🪨','Catapult smashes a rival’s wall and you keep half the bricks.'],['🛡️','Guard blocks every hit and bounces it back. But you can’t guard twice in a row!']],
   init:t=>{t.g=60},
-  deal(t,i,sh){let p=sh?Math.round(6+sh*14):0;if(back(i))p=Math.round(p*1.5);if(t.down){p=Math.max(10,p)*2;t.down=false}
+  deal(t,i,sh){let p=sh?Math.round((6+sh*14)*pw()):0;if(back(i))p=Math.round(p*1.5);if(t.down){p=Math.max(10,p)*2;t.down=false}
     const d=Math.round(p*1.6)*(lateX()?2:1),rest=t.gd&&p;t.gd=false;
     return{p,d,q:p?'Choose your move in secret':'Nobody got it right, so you can only guard',sub:(back(i)&&p?'You’re behind, so your power is boosted! ':'')+(rest?'Your guards need a rest this turn. ':'')+(lateX()?'Catapults do double damage now!':''),
     opts:[...(p?[O('b','🔨','Build',`+${p} bricks for sure`),O('h','🪨','Catapult',`Smash ${d} off a rival, keep half`,{next:'T',nq:'Smash whose wall?'})]:[]),...(rest?[]:[O('g','🛡️','Guard','Block every hit and take 8 bricks from each attacker')])]}},
@@ -38,7 +38,7 @@ rush:{title:'Exodus Rush',unit:'steps',tag:'Race',topic:'Moses and the ten plagu
   how:[['✅','More right answers means more steps and more cards to choose from.'],['🐸','Play one card: speed up, slow a rival, or hide behind a shield.'],['🌊','At the back? You get the Red Sea, hail and the pillar of fire. Nobody’s lead is safe!']],
   init:t=>{t.g=0},
   cards:{car:['🐎','Chariot','Move 8 more steps'],man:['🎲','Manna Gamble','Move 0 to 16 more steps'],pas:['🛡️','Passover Shield','Safe from every plague, plus 4 steps'],fro:['🐸','Frogs','Push a rival back 8',1],loc:['🦗','Locusts','Steal 6 steps from a rival',1],dar:['🌑','Darkness','A rival moves half as far next turn',1],hai:['🌨️','Hail','Every team ahead of you goes back 5'],fir:['🔥','Pillar of Fire','Move 15 more steps'],sea:['🌊','Red Sea','Swap places with the team just ahead of you']},
-  deal(t,i,sh){let m=Math.round(sh*10);if(t.dark){m=Math.round(m/2);t.dark=false}if(!m)return{m,k0:'Stuck in the mud this turn!'};
+  deal(t,i,sh){let m=Math.round(sh*10*pw());if(t.dark){m=Math.round(m/2);t.dark=false}if(!m)return{m,k0:'Stuck in the mud this turn!'};
     const p=place(i),n=T().length,first=S.qi>0&&p===0;const deck=S.qi===0?['car','man','fro','pas','loc']:first?['car','man','pas','dar']:back(i)?['fir','sea','hai','loc','fir']:['car','man','fro','loc','dar','pas','hai'];
     return{m,q:'Pick one card to play',sub:`You move ${m} steps.`+(back(i)?' You’re behind, so you get the strongest cards!':''),opts:[...new Set(pickN(deck,sh>=.5?3:2))].map(k=>{const c=XG.rush.cards[k];return O(k,c[0],c[1],c[2],c[3]?{next:'T',nq:`${c[1]}: who gets it?`}:{})})}},
   resolve(){const C=S.ch,P=i=>C[i].path?.[0],safe=j=>P(j)==='pas';T().forEach((t,i)=>{t.g+=C[i].m||0;if(C[i].m)res(i,`Moved ${C[i].m}.`)});ev('👣','Everyone marches forward!','good',others(-1).filter(i=>C[i].m));
@@ -63,8 +63,8 @@ storm:{title:'Jonah’s Storm',unit:'fish',tag:'Push your luck',topic:'Jonah',qs
   deck:()=>pickN(['w','w','w','w','l','l','l','l','k','k','k','k','c','c','c','c','c'],99),
   C:{w:['🌊','Giant wave'],l:['⚡','Lightning'],k:['🌪️','Whirlwind'],c:['☀️','Calm sea']},
   before(){if(!R()||!R().deck)XG.storm.start();const r=R();if(r.over){S.r={n:r.n+1,cards:[],deck:XG.storm.deck(),leg:1};T().forEach(t=>{t.on=true;t.u=0})}},
-  deal(t,i,sh){const r=R();if(!t.on){const x=Math.round(sh*10);t.g+=x;return{k0:`Safe ashore. Fished ${x} from the beach.`}}
-    const x=Math.round(sh*20*(1+.5*(r.leg-1))*(back(i)?1.4:1));t.u+=x;const rv=others(i).filter(j=>T()[j].on);
+  deal(t,i,sh){const r=R();if(!t.on){const x=Math.round(sh*10*pw());t.g+=x;return{k0:`Safe ashore. Fished ${x} from the beach.`}}
+    const x=Math.round(sh*20*pw()*(1+.5*(r.leg-1))*(back(i)?1.4:1));t.u+=x;const rv=others(i).filter(j=>T()[j].on);
     const dang=new Set(r.cards.filter(c=>c!=='c')).size;
     return{x,q:lastQ()?'Last trip! Stay or jump?':'Stay or jump?',sub:`You caught ${x}. You have ${t.u} fish on board, not safe yet. ${dang?`${dang} ${dang===1?'danger is':'dangers are'} out there.`:'No dangers yet, so this turn is safe.'}`,
     opts:[O('s','⛵','Stay aboard','Keep fishing for more'),O('j','🏝️','Jump ashore',`Bank ${t.u} fish now`),...(rv.length?[O('t','🪝','Grab and stay','Take 30% of a rival’s catch',{next:'A',nq:'Grab from who?'})]:[])]}},
@@ -87,7 +87,7 @@ den:{title:'The Lions’ Den',unit:'gold',tag:'Survival',topic:'Daniel',qs:DEN_Q
   how:[['🦁','Every round, each team might meet a lion. A lion takes HALF your gold!'],['😇','Choose an angel to protect you, or risk it to earn triple.'],['👉','Or point your lion at a rival. The gold you lose is shared by the teams that survive.']],
   init:t=>{t.g=60},
   start(){S.r={d:15}},before(){S.r={d:Math.min(60,15+Math.round(45*S.qi/Math.max(1,Q.length-1)))}},
-  deal(t,i,sh){const b=Math.round((sh*50+(back(i)&&sh?20:0))*(lateX()?1.5:1));
+  deal(t,i,sh){const b=Math.round(pw()*(sh*50+(back(i)&&sh?20:0))*(lateX()?1.5:1));
     return{b,q:'Get ready to enter the den',sub:`Lion danger: ${R().d}%. You earned ${b} gold if you survive.`+(t.an?' You already have an angel.':''),
     opts:[O('r','👑','Risk it',`Earn TRIPLE: ${b*3}, if no lion comes`),...(t.an?[]:[O('a','😇','Call an angel',`Earn half: ${Math.round(b/2)}. The angel stays until a lion comes`)]),O('p','👉','Point the lion',`Earn ${b}. If a lion comes, it goes to a rival`,{next:'T',nq:'Point your lion at who?'})]}},
   resolve(){const C=S.ch,P=i=>C[i].path[0],hit=[];T().forEach((t,i)=>{if(P(i)==='a'){t.an=true;res(i,'An angel is with you.')}});
@@ -107,7 +107,7 @@ years:{title:'Seven Years',unit:'coins',tag:'Boom or bust',topic:'Joseph in Egyp
   init:t=>{t.g=60;t.s=8},
   start(){XG.years.before()},before(){S.r={f:lastQ()?3:rnd(2,5),p:rnd(5,11)}},
   worth:t=>t.g+t.s*5,
-  deal(t,i,sh){const h=Math.round(sh*12)+(back(i)&&sh?4:0);t.s+=h;const r=R();
+  deal(t,i,sh){const h=Math.round(sh*12*pw())+(back(i)&&sh?4:0);t.s+=h;const r=R();
     return{h,q:'What will you do with your grain?',sub:`You harvested ${h}. You have ${t.s} grain and ${t.g} coins. Chance of famine: ${7-r.f} in 7.`,
     opts:[O('k','🏚️','Store it',`Safe from famine, but mice eat a fifth. Keep ${Math.ceil(t.s*.8)}`),...(t.s>8?[O('s','💰','Sell most',`Get ${(t.s-8)*r.p} coins at ${r.p} each. Keep 8 to eat`)]:[]),O('p','🌱','Plant it all',`Good year: ${t.s*3} grain. Famine: it all dies`)]}},
   resolve(){const C=S.ch,P=i=>C[i].path[0],r=R();const sl=[],pl=[];T().forEach((t,i)=>{if(P(i)==='s'){const x=(t.s-8)*r.p;t.g+=x;res(i,`Sold ${t.s-8} grain for ${x}.`);t.s=8;sl.push(i)}if(P(i)==='p')pl.push(i);if(P(i)==='k'){t.s=Math.ceil(t.s*.8);res(i,`Stored ${t.s} grain.`)}});
@@ -130,7 +130,7 @@ clash:{title:'Gideon’s Clash',unit:'gold',tag:'Duels',topic:'Gideon and the Ju
   init:t=>{t.g=100},
   start(){XG.clash.before()},before(){const n=T().length,r=rank();let p=[];if(S.qi%2){const h=Math.floor(n/2);const lo=pickN(r.slice(-h),99);r.slice(0,h).forEach((a,k)=>p.push([a,lo[k]]));if(n%2)p.push([r[h],-1])}else{const s=pickN(r,99);for(let k=0;k<n;k+=2)p.push([s[k],s[k+1]??-1])}S.r={p}},
   foe:i=>{const p=R().p.find(p=>p.includes(i));return p[0]===i?p[1]:p[0]},
-  deal(t,i,sh){const b=Math.round(sh*40);t.g+=b;const j=XG.clash.foe(i),o=T()[j],W=XG.clash.W;const st=[O(15,'🙂','Careful','15% of the loser’s gold'),O(30,'😤','Bold','30% of the loser’s gold'),O(50,'🤯','All out','HALF of the loser’s gold')];
+  deal(t,i,sh){const b=Math.round(sh*40*pw());t.g+=b;const j=XG.clash.foe(i),o=T()[j],W=XG.clash.W;const st=[O(15,'🙂','Careful','15% of the loser’s gold'),O(30,'😤','Bold','30% of the loser’s gold'),O(50,'🤯','All out','HALF of the loser’s gold')];
     return{b,sh,q:j<0?'You face the Midianites!':`You face the ${o.n}!`,sub:`You earned ${b}. You have ${t.g} gold`+(j<0?'.':`, they have ${o.g}.`)+' A tie goes to the team with more right answers.',nq:'How much will you risk?',opts:['f','j','h'].map(k=>O(k,W[k][0],W[k][1],`Beats ${W[W[k][2]][1]}`,{next:'S'}))}},
   stakes:[O(15,'🙂','Careful','15% of the loser’s gold'),O(30,'😤','Bold','30% of the loser’s gold'),O(50,'🤯','All out','HALF of the loser’s gold')],
   resolve(){const C=S.ch,W=XG.clash.W;pickN(R().p,99).forEach(p=>{const[a,b]=p,x=C[a].path[0];if(b<0){const y=pickN(['f','j','h'],1)[0],w=W[x][2]===y,l=W[y][2]===x,t=T()[a],s=Number(C[a].path[1]);p.push(x,y,w?a:-1);const z=Math.round(t.g*s/100);if(w){t.g+=z;res(a,`${W[x][1]} beats ${W[y][1]}! Won ${z}.`)}else if(l){t.g-=z;res(a,`${W[y][1]} beats your ${W[x][1]}. Lost ${z}.`)}else res(a,'A draw!');return ev(W[x][0]+W[y][0],`${nm(a)} vs the Midianites: ${w?`win ${z}!`:l?`lose ${z}`:'a draw'}`,w?'good':l?'bad':'blue',[a])}
