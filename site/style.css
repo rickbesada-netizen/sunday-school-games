@@ -57,3 +57,4 @@ textarea{width:100%;height:56vh;background:#130c2e;border:2px solid var(--card2)
 .lane.j{grid-template-columns:7.4em 1fr 3.6em 6.4em;gap:.5em}.lane.j .g{font-size:1.05em}.city{width:100%}.shake2{animation:shake .25s infinite}
 @media(max-aspect-ratio:3/2){.jer{grid-template-columns:44vh 1fr}.ring{width:44vh;height:44vh}.ring i{font-size:1.1em}}
 .joinbar input{width:0}.ring i{width:1.75em;height:1.75em;padding:0;display:grid;place-items:center}
+.a i{font-style:normal;flex:none;width:6.2em;display:flex;flex-direction:column;align-items:center;gap:.2em}.a i small{font-size:.95em;font-weight:800;color:var(--soft);white-space:nowrap}.a.yes i small{color:#fff}.small .a i{flex-direction:row;width:8.4em;gap:.5em}.small .a i small{font-size:.9em}.sign svg{height:110px}

@@ -1,6 +1,6 @@
 # Sunday School Games
 
-Group quiz games for a room with one projector. Kids answer with their fingers and each teacher scores their team on a phone.
+Group quiz games for a room with one projector. Kids answer by raising their left hand, right hand, left fist or right fist, and each teacher scores their team on a phone.
 
 - **Promised Land**: David and Goliath
 - **Race to Jericho**: Joshua and Jericho
