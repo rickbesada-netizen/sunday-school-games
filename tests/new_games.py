@@ -18,13 +18,16 @@ try:
      for g in ph:g.wait_for_selector('.nums');g.click(f'[data-p=ct][data-n="{random.choice([0,3,6,8,10])}"]')
      for i in range(4,N):h.evaluate(f'setCount({i},{random.choice([0,4,6,8,10])})')
      h.wait_for_function(f'Object.keys(S.counts).length=={N}');nxt();h.wait_for_timeout(100);ov('chest')
+     if st('S.phase')!='chest':continue
      if q==4:h.screenshot(path=f'g_{G}_choose.png')
      for i,g in enumerate(ph):
       k=0
       while st(f'S.ch[{i}].st')=='pick':
-       k+=1;assert k<4;L=st(f'S.ch[{i}].path.length');g.wait_for_selector('[data-p=xc]')
+       k+=1;assert k<5;L=st(f'S.ch[{i}].path.length');g.wait_for_selector('[data-p=xc]')
        if i==0 and q==4:g.screenshot(path=f'g_{G}_p{L}.png')
-       m=g.locator('[data-p=xc]').count();g.locator('[data-p=xc]').nth(random.randrange(m)).click();h.wait_for_function(f"S.ch[{i}].st!='pick'||S.ch[{i}].path.length>{L}");g.wait_for_timeout(60)
+       m=g.locator('[data-p=xc]').count();g.locator('[data-p=xc]').nth(random.randrange(m)).click();g.wait_for_timeout(120);
+       if g.locator('.mt').count():g.screenshot(path='g_meter.png');g.wait_for_timeout(random.randrange(500));g.click('[data-p=stop]')
+       h.wait_for_function(f"S.ch[{i}].st!='pick'||S.ch[{i}].path.length>{L}");g.wait_for_timeout(60)
      h.evaluate("""()=>{S.teams.forEach((t,i)=>{let k=0;while(S.ch[i].st==='pick'&&k++<4){const o=xOpts(i);xChoose(i,o[Math.floor(Math.random()*o.length)].v)}})}""")
      nxt();E=st('S.ev.length')
      for e in range(E):

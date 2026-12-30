@@ -23,7 +23,9 @@ try:
      if h.evaluate(f'S.ch[{i}].st')=='pick':
       g.wait_for_selector('[data-c=charge]')
       if 'pp' not in sh:sh.add('pp');g.screenshot(path='j_phone.png')
-      g.click('[data-p=mv][data-c=%s]'%random.choice(['march','charge']));h.wait_for_function(f"S.ch[{i}].st=='done'")
+      ch=random.choice(['march','charge']);g.click('[data-p=mv][data-c=%s]'%ch)
+      if ch=='charge':g.wait_for_selector('.mt');g.wait_for_timeout(300);g.click('[data-p=stop]')
+      h.wait_for_function(f"S.ch[{i}].st=='done'")
     h.click('#t7 [data-c=charge]')
     if q==3:h.wait_for_timeout(400);h.screenshot(path='j_moved.png')
     nxt();h.wait_for_timeout(300)

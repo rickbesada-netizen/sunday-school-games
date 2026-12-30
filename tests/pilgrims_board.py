@@ -20,7 +20,7 @@ try:
      if st(f'S.ch[{i}].st')=='pick':
       g.wait_for_selector('.mvb')
       if q==5 and 'a' not in sh:sh.add('a');g.screenshot(path='b_p1.png')
-      g.click('.mvb >> nth=0');h.wait_for_function(f"S.ch[{i}].st!='pick'")
+      g.locator('.mvb').nth(random.randrange(g.locator('.mvb').count())).click();h.wait_for_function(f"S.ch[{i}].st!='pick'")
       while st(f'S.ch[{i}].st')=='target':
        g.wait_for_selector('[data-p=tg]');a=st(f'S.ch[{i}].act')
        if a not in sh:sh.add(a);g.screenshot(path=f'b_p_{a}.png')
