@@ -208,3 +208,87 @@ Loud people win
 Walls are bad
 *Trust God, even when his plan seems strange
 Never go camping`;
+
+window.PILGRIM_QUESTIONS = `Where was Jesus born?
+Nazareth
+*Bethlehem
+Jericho
+Rome
+
+What did Jacob see in his dream at Bethel?
+A burning bush
+A big fish
+*A ladder to heaven
+A golden crown
+
+In which part of Egypt did Joseph's family live?
+*Goshen
+Cairo
+Alexandria
+Aswan
+
+On which mountain did Moses receive the Ten Commandments?
+Mount Carmel
+Mount Ararat
+The Mount of Olives
+*Mount Sinai
+
+Where did Joseph and Mary take Jesus to escape King Herod?
+Greece
+*Egypt
+Babylon
+Rome
+
+In which town did Jesus grow up?
+*Nazareth
+Jericho
+Bethany
+Damascus
+
+Where did Jesus turn water into wine?
+Jerusalem
+Capernaum
+*Cana
+Bethel
+
+In which river was Jesus baptised?
+The Nile
+The Euphrates
+The Tigris
+*The Jordan
+
+Where did Mary, Martha and Lazarus live?
+Cana
+*Bethany
+Nazareth
+Rome
+
+What happened in the Upper Room?
+*The Last Supper
+Noah built the ark
+Jesus was born
+David fought Goliath
+
+Who brought the Gospel to Egypt?
+St. Paul
+St. George
+*St. Mark
+St. Nicholas
+
+What is the Agpeya?
+A church bell
+*The book of hourly prayers
+A type of bread
+A feast
+
+What moved when St. Simon the Tanner and the people prayed?
+A river
+A palace
+The sun
+*A mountain
+
+What is St. Anthony the Great known as?
+*The father of monks
+The first king of Egypt
+A famous sailor
+The builder of the ark`;

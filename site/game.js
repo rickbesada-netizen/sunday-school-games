@@ -17,12 +17,32 @@ const store={get(k){try{return JSON.parse(localStorage.getItem('pl_'+k))}catch{r
 const last={};function put(sel,html){const e=$(sel);if(e&&e._h!==html){e._h=html;e.innerHTML=html;return e}}
 
 const jericho=(down,cls='')=>`<svg class="city ${cls}" viewBox="0 0 200 160" role="img" aria-label="${down?'Jericho, walls fallen':'The city of Jericho'}">${down?`<g fill="#d9a066"><rect x="62" y="70" width="30" height="62"/><rect x="104" y="60" width="36" height="72"/></g><g fill="#b98a55"><rect x="8" y="120" width="34" height="20" transform="rotate(-14 25 130)"/><rect x="38" y="126" width="30" height="18" transform="rotate(9 50 134)"/><rect x="74" y="122" width="34" height="20" transform="rotate(-7 90 132)"/><rect x="112" y="126" width="30" height="18" transform="rotate(13 126 134)"/><rect x="148" y="120" width="36" height="20" transform="rotate(-10 166 130)"/></g><g fill="#8f6538"><rect x="22" y="136" width="30" height="16"/><rect x="60" y="140" width="34" height="14"/><rect x="104" y="140" width="30" height="14"/><rect x="142" y="136" width="30" height="16"/></g>`:`<g fill="#d9a066"><rect x="66" y="30" width="30" height="60"/><rect x="104" y="18" width="36" height="70"/></g><g fill="#5c3d1e"><rect x="76" y="40" width="9" height="13"/><rect x="117" y="30" width="10" height="15"/></g><path d="M10 152V58h14v10h12V58h14v24h12V72h12v10h14V72h12v10h14V72h12v10h14V72h12v10h8V58h14v10h12V58h14v94z" fill="#b98a55"/><path d="M50 104h100M50 126h34M116 126h34M10 104h34M156 104h34" stroke="#8f6538" stroke-width="4"/><path d="M84 152v-26q16-18 32 0v26z" fill="#5c3d1e"/><path d="M160 84v24" stroke="#FF6B5E" stroke-width="5"/>`}</svg>`;
+const boardArt=()=>{const col=['#FFC83D','#5BB8FF','#3ED6A8','#B18CFF','#FF6B5E'];let c='';for(let x=0;x<6;x++)for(let y=0;y<4;y++)if(!x||x===5||!y||y===3)c+=`<rect x="${x*32+5}" y="${y*32+12}" width="28" height="28" rx="6" fill="${(x+y)%3?'#6a57b8':col[(x*2+y)%5]}"/>`;return `<svg viewBox="0 0 200 150" aria-hidden="true">${c}<path d="M76 104V72l24-18 24 18v32z" fill="#FFC83D"/><path d="M98 34h5v8h7v5h-7v12h-5V47h-7v-5h7z" fill="#fff"/><path d="M92 104V88q8-10 16 0v16z" fill="#5c3d1e"/></svg>`};
 /* ---- the games on this site. Each one shares the questions, teams and phones. ---- */
 const LAPS=7,LAP=10;
 const GAMES={
   promised:{title:'Promised Land',unit:'gold',blurb:'Open chests, steal gold and team up to beat Goliath.',topic:'David and Goliath',qs:DEFAULT_QUESTIONS,art:()=>chest(3,true)},
-  jericho:{title:'Race to Jericho',unit:'steps',blurb:'March safely or charge for double. First team to 7 laps brings the walls down.',topic:'Joshua and Jericho',qs:JERICHO_QUESTIONS,art:()=>jericho(false)}
+  jericho:{title:'Race to Jericho',unit:'steps',blurb:'March safely or charge for double. First team to 7 laps brings the walls down.',topic:'Joshua and Jericho',qs:JERICHO_QUESTIONS,art:()=>jericho(false)},
+  pilgrim:{title:'The Pilgrim’s Board',unit:'talents',blurb:'Claim holy places, build churches and dioceses, and draw Providence and Trial cards.',topic:'From Bethel to the monasteries of Egypt',qs:PILGRIM_QUESTIONS,art:()=>boardArt()}
 };
+const B=()=>S.game==='pilgrim';
+/* The Pilgrim's Board, from Patrick's own game: 24 spaces around a 9 by 5 grid. c is the price, g the colour group. */
+const N=24,HADES=8;
+const GR={1:['The Patriarchs','#D9BE6B'],2:['The Exodus','#E08A4F'],3:['Galilee','#4FB3D9'],4:['The Jordan','#4FCB9B'],5:['Jerusalem','#E0679A'],6:['Coptic Cairo','#F2645A'],7:['Desert Monasteries','#A78BFA']};
+const X=(n,k,e)=>({n,k,e}),L=(n,c,g)=>({n,c,g});
+const SP=[X('Nativity','start','⭐'),L('Bethel',40,1),L('Beersheba',40,1),X('Providence','prov','🕊️'),L('Goshen',60,2),L('Mount Sinai',60,2),X('Almsgiving','share','🍞'),X('Trial','trial','⚖️'),X('Hades','hades','⛓️'),L('Nazareth',80,3),L('Cana',80,3),X('Providence','prov','🕊️'),X('Feast Day','feast','🎉'),L('Jordan River',100,4),L('Bethany',100,4),X('Trial','trial','⚖️'),L('Upper Room',120,5),L('Golgotha',120,5),L('Abu Serga',140,6),L('Hanging Church',140,6),X('Go to Hades','gohades','⬇️'),L('St. Bishoy',160,7),X('Almsgiving','share','🍞'),L('St. Anthony',180,7)];
+const LV=['','🚩','⛪','⛪⛪'],PASS=60,DICE=['','⚀','⚁','⚂','⚃','⚄','⚅'];
+const cell=i=>i<9?[i,0]:i<12?[8,i-8]:i<21?[20-i,4]:[0,24-i];
+const r5=n=>Math.round(n/5)*5,upCost=(i,l)=>r5(SP[i].c*(l===1?.5:.75));
+const paired=(bd,i)=>{const j=SP.findIndex((x,k)=>k!==i&&x.g&&x.g===SP[i].g);return !!(bd[i]&&bd[j]&&bd[i].o===bd[j].o)};
+// The gift from a visitor doubles with a church, doubles again with a diocese, and doubles for a full colour pair.
+const gift=(bd,i)=>{const b=bd[i];return b?r5(SP[i].c*.4*[0,1,2,4][b.l]*(paired(bd,i)?2:1)):0};
+const worth=(bd,i)=>SP[i].c+(bd[i].l>1?upCost(i,1):0)+(bd[i].l>2?upCost(i,2):0);
+const canUp=(bd,o,g)=>Object.keys(bd).map(Number).filter(i=>bd[i].o===o&&(bd[i].l===1||bd[i].l===2&&paired(bd,i))&&g>=upCost(i,bd[i].l)).sort((a,b)=>SP[b].c-SP[a].c).slice(0,3);
+// Cards adapted from the Providence and Trial decks. n: talents, e: from or to every other team, m: move, b: blessing, h: Hades, p: per place owned.
+const PROV=[['An icon of the Theotokos is venerated in your name',{n:60}],['You feed the hungry',{e:5}],['A monastery blesses your journey. Move forward 3',{m:3}],['You are given a blessing to keep',{b:1}],['Your name day is celebrated',{e:10}],['You copy Scripture for the poor',{n:40}],['Chrism is blessed at your parish',{n:30}],['Manna falls in the wilderness',{n:50}],['The Nile floods generously',{p:20}],['A good harvest comes from Goshen',{n:50}],['Loaves and fishes are multiplied',{n:55}],['You witness the Transfiguration. Move forward 5',{m:5}],['Your choir wins the competition',{e:10}],['You keep the fast faithfully',{n:40}],['A storm is calmed on your journey. Keep a blessing',{b:1}],['The Palm Sunday procession passes through your town',{n:35}]];
+const TRIAL=[['Persecution scatters the faithful. Go back 3',{m:-3}],['Famine strikes the region',{n:-50}],['Bandits raid your caravan',{n:-40}],['Your well runs dry in the wilderness',{n:-30}],['The Nile fails to flood',{p:-15}],['A plague of locusts strikes your fields',{n:-40}],['Your donkey goes lame. Go back 2',{m:-2}],['A sandstorm delays your caravan. Go back 3',{m:-3}],['You give a generous tithe, and receive a blessing',{n:-30,b:1}],['You are called to serve as a deacon. Keep a blessing',{b:1}],['You are exiled. Go to Hades',{h:1}],['A fire damages your church',{n:-35}],['A storm sinks your supplies on the Nile',{n:-45}],['Your flock is scattered by wolves',{n:-30}]];
+const val=t=>t.w??t.g;
 const G=()=>GAMES[S.game],J=()=>S.game==='jericho';
 const qsOf=g=>store.get('qs_'+g)||(g==='promised'&&store.get('qs'))||GAMES[g].qs;
 
@@ -50,21 +70,21 @@ function parse(txt){const out=[],errs=[];txt.replace(/\r/g,'').split(/\n\s*\n/).
 
 /* ================= HOST ================= */
 let S,net,Q=[],tm=null,online=false;
-const nBoss=()=>J()?0:Math.min(6,Math.floor(Q.length/3)),nMain=()=>Q.length-nBoss();
-const isBoss=()=>S.qi>=nMain(),dbl=()=>!J()&&!isBoss()&&S.qi>=Math.ceil(nMain()*2/3),tricky=()=>S.qi>=Math.ceil(nMain()/3);
+const nBoss=()=>J()||B()?0:Math.min(6,Math.floor(Q.length/3)),nMain=()=>Q.length-nBoss();
+const isBoss=()=>S.qi>=nMain(),dbl=()=>!J()&&!B()&&!isBoss()&&S.qi>=Math.ceil(nMain()*2/3),tricky=()=>S.qi>=Math.ceil(nMain()/3);
 const setup=Object.assign({n:8,secs:15},store.get('setup'));
 const code=()=>Array.from({length:6},()=>'ABCDEFGHJKMNPQRSTUVWXYZ'[rnd(0,22)]).join('');
 function save(){store.set('host',S)}
 function pubState(){const q=Q[S.qi],showA=['count','chest','hit'].includes(S.phase);
-  return{v:1,game:S.game,phase:S.phase,qi:S.qi,no:isBoss()?S.qi-nMain()+1:S.qi+1,boss:isBoss(),q:q&&['ask','show','count'].includes(S.phase)?q.q:'',a:q&&['ask','show','count'].includes(S.phase)?q.a:[],r:showA&&q?q.r:-1,teams:S.teams,counts:S.counts,ch:S.ch,rank:rank()}}
-let lastSend=0;function push(){save();lastSend=Date.now();net&&net.send(pubState());draw()}
-const placeOf=(T,i)=>T.filter(t=>t.g>T[i].g).length,ord=k=>k+1+(['st','nd','rd'][k]||'th');
-const rank=()=>S.teams.map((t,i)=>i).sort((a,b)=>S.teams[b].g-S.teams[a].g||a-b);
+  return{v:1,game:S.game,phase:S.phase,qi:S.qi,no:isBoss()?S.qi-nMain()+1:S.qi+1,boss:isBoss(),q:q&&['ask','show','count'].includes(S.phase)?q.q:'',a:q&&['ask','show','count'].includes(S.phase)?q.a:[],r:showA&&q?q.r:-1,teams:S.teams,counts:S.counts,ch:S.ch,bd:S.bd||{},pot:S.pot||0,rank:rank()}}
+let lastSend=0;function push(){if(B())S.teams.forEach((t,i)=>{t.w=t.g+Object.entries(S.bd).reduce((a,[k,b])=>a+(b.o===i?worth(S.bd,k):0),0)});save();lastSend=Date.now();net&&net.send(pubState());draw()}
+const placeOf=(T,i)=>T.filter(t=>val(t)>val(T[i])).length,ord=k=>k+1+(['st','nd','rd'][k]||'th');
+const rank=()=>S.teams.map((t,i)=>i).sort((a,b)=>val(S.teams[b])-val(S.teams[a])||a-b);
 
 function startHost(resume){
   const g=resume?(resume.game||'promised'):cur;Q=parse(qsOf(g)).out;
   if(resume)S=resume;else S={room:code(),phase:'lobby',qi:0,secs:setup.secs,teams:TEAMS.slice(0,setup.n).map(([e,n,c])=>({e,n,c,g:0,size:10,by:'',boost:false})),counts:{},ch:{},hp:100,log:{}};
-  S.game=g;
+  S.game=g;if(g==='pilgrim'&&!S.bd){S.bd={};S.pot=50;S.dk={};S.teams.forEach(t=>{t.g=100;t.pos=0})}
   if(resume&&S.phase==='ask')S.ends=0;
   app.innerHTML=`<div class="host"><div class="top"><h1 id="ti"></h1><div class="tools"><span id="on"></span><button data-h="mute" id="mu">Sound on</button><button data-h="full">Full screen</button><button data-h="quit">End game</button></div></div><div class="main" id="mn"></div><div class="foot" id="ft"></div></div>`;
   net=link(S.room,'host',hostMsg,o=>{if(o==='up'){net&&net.send(pubState());return}online=o;draw()});
@@ -75,7 +95,7 @@ function hostMsg(m){
   const id=String(m.id||'').slice(0,20),i=Number(m.team);const t=S.teams[i];if(!t||!id||!Number.isInteger(i))return;
   if(m.t==='join'){if(t.by===id&&t.size===m.size)return;if(t.by&&t.by!==id&&!m.force)return;S.teams.forEach(x=>{if(x.by===id)x.by=''});t.by=id;if(m.size)t.size=Math.max(1,Math.min(40,Number(m.size)|0));sfx.go();return push()}
   if(t.by!==id||m.qi!==S.qi)return;
-  if(m.t==='count')setCount(i,m.n);if(m.t==='pick')J()?move(i,m.c):openChest(i);if(m.t==='target')target(i,m.to);
+  if(m.t==='count')setCount(i,m.n);if(m.t==='pick')J()?move(i,m.c):B()?roll(i,m.c):openChest(i);if(m.t==='target')B()?(m.act===S.ch[i]?.act&&decide(i,m.to)):target(i,m.to);
 }
 function setCount(i,n){n=Number(n);if(S.phase!=='count'||!Number.isInteger(n))return;n=Math.max(0,Math.min(S.teams[i].size,n));if(S.counts[i]===n)return;S.counts[i]=n;sfx.tick();push()}
 function makeChests(){S.ch={};const lastT=rank().at(-1);S.teams.forEach((t,i)=>{const n=S.counts[i]||0,r=n/t.size;let k=r>=.8?3:r>=.4?2:r>0?1:0;if(k&&t.boost)k=Math.min(3,k+1);if(k&&i===lastT&&S.qi>1)k=Math.min(3,k+1);t.boost=false;S.ch[i]={k,st:k?'pick':'done',type:k?'':'none',txt:k?'':'No chest this time'}})}
@@ -84,6 +104,45 @@ function move(i,c){const h=S.ch[i],t=S.teams[i];if(S.phase!=='chest'||!h||h.st!=
   if(c==='charge'){if(Math.random()<.5){t.g+=h.k*2;h.type='gold';h.txt=`Charged ${h.k*2} steps!`;sfx.right()}else{h.type='empty';h.txt='Tripped! 0 steps';sfx.empty()}}
   else{t.g+=h.k;h.type='swap';h.txt=`Marched ${h.k} steps`;sfx.coin()}
   push()}
+/* The Pilgrim's Board: right answers earn talents, then the team chooses a move and what to build. */
+function makeTurns(){S.ch={};const lastT=rank().at(-1);S.teams.forEach((t,i)=>{const n=S.counts[i]||0,sh=n/t.size,earn=r5(sh*100)+(n&&t.boost?30:0);t.boost=false;t.g+=earn;
+  let freed='';if(t.had){if(sh>=.5){t.had=false;freed='Freed from Hades! '}else return S.ch[i]={k:0,st:'done',type:'none',txt:'Still in Hades. Half the team right sets you free'}}
+  if(!n)return S.ch[i]={k:0,st:'done',type:'none',txt:'No move this time'};
+  const a=rnd(1,6);let b=rnd(1,5);if(b>=a)b++;S.ch[i]={k:1,st:'pick',earn,freed,opts:sh>=.5||i===lastT?[a,b].sort():[a],txt:''}})}
+function drawCard(kind){const D=kind==='prov'?PROV:TRIAL;let d=S.dk[kind];if(!d||!d.length){d=D.map((_,i)=>i);for(let i=d.length-1;i>0;i--){const j=rnd(0,i);[d[i],d[j]]=[d[j],d[i]]}}const x=d.pop();S.dk[kind]=d;return D[x]}
+function step(i,d){const t=S.teams[i];let p=t.pos+d,msg='';if(p>=N){p-=N;t.g+=PASS;msg=`Passed the Nativity +${PASS}. `}if(p<0)p+=N;t.pos=p;return msg}
+const lose=(t,n)=>{const x=Math.min(t.g,n);t.g-=x;return x};
+function toHades(t){if(t.free){t.free=false;return'Your blessing keeps you out of Hades!'}t.pos=HADES;t.had=true;return'Sent to Hades!'}
+function roll(i,d){const c=S.ch[i],t=S.teams[i];d=Number(d);if(S.phase!=='chest'||!c||c.st!=='pick'||!c.opts.includes(d))return;
+  c.d=d;c.st='done';c.type='swap';sfx.tick();land(i,(c.freed||'')+step(i,d),0);push()}
+function land(i,pre,depth){const c=S.ch[i],t=S.teams[i],to=t.pos,sp=SP[to],b=S.bd[to];c.at=to;const say=(type,x)=>{c.type=type;c.txt=pre+x};
+  if(sp.k==='start')say('gold','Resting at the Nativity');
+  else if(sp.k==='hades')say('swap','Just visiting Hades');
+  else if(sp.k==='gohades'){say(t.free?'swap':'empty',toHades(t));sfx.empty()}
+  else if(sp.k==='feast'){t.g+=S.pot;say('gold',`Feast Day! Won the pot: +${S.pot}`);S.pot=50;sfx.right()}
+  else if(sp.k==='share'){if(t.g>=30){c.st='target';c.act='share';c.low=rank().filter(j=>j!==i).at(-1);say('gold','Almsgiving: share 30?');return}say('swap','Nothing to share yet')}
+  else if(sp.k){const[tx,f]=drawCard(sp.k),good=sp.k==='prov';c.card=[sp.k,tx];let end='';
+    if(f.n>0){t.g+=f.n;end=` +${f.n}`}
+    if(f.n<0||f.p<0){const own=Object.values(S.bd).filter(x=>x.o===i).length,amt=f.n?-f.n:-f.p*own;if(!f.b&&t.free&&amt){t.free=false;end='. Your blessing kept you safe'}else{const x=lose(t,amt);S.pot+=x;end=` −${x}`}}
+    if(f.p>0){const x=f.p*Object.values(S.bd).filter(x=>x.o===i).length;t.g+=x;end=` +${x}`}
+    if(f.e){let x=0;S.teams.forEach((o,j)=>{if(j!==i)x+=lose(o,f.e)});t.g+=x;end=` +${x} from the other teams`}
+    if(f.b)t.free=true;if(f.h)end='. '+toHades(t);
+    say(good?'gold':'empty',tx+end);good?sfx.coin():sfx.empty();
+    if(f.m&&depth<2){const msg=step(i,f.m);return land(i,pre+tx+'. '+msg,depth+1)}}
+  else if(!b){if(t.g>=sp.c){c.st='target';c.act='build';c.cost=sp.c;say('gold',`${sp.n}: claim it?`);return}say('empty',`${sp.n} costs ${sp.c}. Not enough yet`)}
+  else if(b.o===i)say('swap',`Home at ${sp.n}`);
+  else{const o=S.teams[b.o];if(t.free){t.free=false;say('swap',`Blessed! Free visit to the ${o.n}`)}else{const x=lose(t,gift(S.bd,to));o.g+=x;say('steal',`Gave ${x} to the ${o.n}`);sfx.steal()}}
+  offer(i)}
+// A team that isn't claiming a place this turn may build on one it already owns.
+function offer(i){const c=S.ch[i],t=S.teams[i];if(t.had)return;const l=canUp(S.bd,i,t.g);if(l.length){c.st='target';c.act='any';c.list=l}}
+function decide(i,y){const c=S.ch[i],t=S.teams[i];y=Number(y);if(S.phase!=='chest'||!c||c.st!=='target')return;const sp=SP[c.at];
+  if(c.act==='any'){c.st='done';if(c.list.includes(y)&&S.bd[y]&&S.bd[y].l<3&&t.g>=upCost(y,S.bd[y].l)){const b=S.bd[y];t.g-=upCost(y,b.l);b.l++;c.type='gold';c.txt=b.l===2?`Built a church at ${SP[y].n}`:`${SP[y].n} is now a diocese!`;sfx.right()}return push()}
+  c.st='done';
+  if(y!==1){c.type='swap';c.txt=c.act==='share'?'Kept their talents':'Saved their talents';offer(i);return push()}
+  if(c.act==='share'){t.g-=30;S.teams[c.low].g+=30;t.free=true;c.type='gold';c.txt=`Shared 30 with the ${S.teams[c.low].n}. Blessed!`;offer(i)}
+  else if(S.bd[c.at]){c.type='empty';c.txt=`Too late! The ${S.teams[S.bd[c.at].o].n} claimed it first`;sfx.empty();return push()}
+  else{t.g-=c.cost;S.bd[c.at]={o:i,l:1};c.type='gold';c.txt=`Claimed ${sp.n}`+(paired(S.bd,c.at)?'. Colour pair complete!':'')}
+  sfx.coin();push()}
 const reached=()=>S.teams.some(t=>t.g>=LAPS*LAP);
 function openChest(i){const c=S.ch[i],t=S.teams[i];if(S.phase!=='chest'||!c||c.st!=='pick')return;
   const w=!tricky()?[92,0,0,8]:[[],[52,12,8,28],[52,23,11,14],[56,26,12,6]][c.k];let x=Math.random()*100,k=0;while(k<3&&x>=w[k]){x-=w[k];k++}
@@ -98,7 +157,7 @@ function target(i,to){const c=S.ch[i],t=S.teams[i];to=Number(to);if(S.phase!=='c
   const o=S.teams[to];if(!o||to===i)return;
   if(c.type==='steal'){const g=Math.min(o.g,Math.max(10,Math.round(o.g*[0,.1,.15,.25][c.k]/5)*5));o.g-=g;t.g+=g;c.txt=`Stole ${g} from ${o.n}!`}else{[t.g,o.g]=[o.g,t.g];c.txt=`Swapped gold with ${o.n}!`}
   c.st='done';sfx.steal();push()}
-function finishChests(){if(J())return S.teams.forEach((t,i)=>move(i,'march'));S.teams.forEach((t,i)=>{if(S.ch[i]?.st==='pick')openChest(i);const c=S.ch[i];if(c?.st==='target'){if(c.type==='steal')target(i,rank().find(j=>j!==i));else target(i,-1)}})}
+function finishChests(){if(B())return S.teams.forEach((t,i)=>{if(S.ch[i].st==='pick')roll(i,S.ch[i].opts[0]);while(S.ch[i].st==='target')decide(i,0)});if(J())return S.teams.forEach((t,i)=>move(i,'march'));S.teams.forEach((t,i)=>{if(S.ch[i]?.st==='pick')openChest(i);const c=S.ch[i];if(c?.st==='target'){if(c.type==='steal')target(i,rank().find(j=>j!==i));else target(i,-1)}})}
 function doHit(){let sum=0,tot=0;S.log={};S.teams.forEach((t,i)=>{const n=S.counts[i]||0;sum+=n;tot+=t.size;const all=n===t.size,g=Math.round(200*n/t.size/5)*5+(all?50:0);t.g+=g;S.log[i]=[g,all]});S.dmg=Math.round(32*sum/tot);S.hp=Math.max(0,S.hp-S.dmg);sfx.hit()}
 function ask(){S.phase='ask';S.counts={};S.ch={};S.ends=0;push()}
 function next(){
@@ -106,9 +165,9 @@ function next(){
   if(p==='lobby'){sfx.go();return ask()}
   if(p==='ask'){if(!S.ends){S.ends=Date.now()+S.secs*1000;sfx.go();save();draw();run()}else toShow();return}
   if(p==='show'){if(S.cd>0)return;S.phase='count';sfx.right();return push()}
-  if(p==='count'){if(isBoss()){doHit();S.phase='hit'}else{J()?makeMoves():makeChests();S.phase='chest'}return push()}
+  if(p==='count'){if(isBoss()){doHit();S.phase='hit'}else{J()?makeMoves():B()?makeTurns():makeChests();S.phase='chest'}return push()}
   if(p==='chest'){if(Object.values(S.ch).some(c=>c.st!=='done'))return finishChests();S.phase='score';return push()}
-  if(p==='score'){if(J()&&(reached()||S.qi+1>=Q.length)){S.phase='shout';return push()}S.qi++;if(isBoss()){S.phase='intro';S.hp=100;return push()}return ask()}
+  if(p==='score'){if(B()&&S.qi+1>=Q.length){S.phase='won';sfx.win();return push()}if(J()&&(reached()||S.qi+1>=Q.length)){S.phase='shout';return push()}S.qi++;if(isBoss()){S.phase='intro';S.hp=100;return push()}return ask()}
   if(p==='intro')return ask();
   if(p==='hit'){if(S.hp<=0){S.phase='won';sfx.win()}else if(S.qi+1>=Q.length)S.phase='shout';else{S.qi++;return ask()}return push()}
   if(p==='shout'){S.hp=0;S.phase='won';sfx.hit();setTimeout(sfx.win,1500);return push()}
@@ -120,7 +179,10 @@ function drawTimer(l){const e=$('#tm');if(!e)return;if(S.phase==='show'){e.textC
 const cols=()=>S.teams.length<=4?S.teams.length:Math.ceil(S.teams.length/2);
 const tile=(t,i,h,cls='')=>`<div class="t ${cls}" style="--c:${esc(t.c)}"><div class="n">${t.e} ${esc(t.n)}</div>${h}</div>`;
 const qHtml=(small,r=-1)=>{const q=Q[S.qi];return `<div class="${small?'small':''}" style="display:grid;gap:2vh"><div class="q big">${esc(q.q)}</div><div class="ans">${q.a.map((a,i)=>`<div class="a ${r<0?'':i===r?'yes':'no'}"><i>${hand(i+1)}<small>${SIGNS[i]}</small></i><span>${esc(a)}</span></div>`).join('')}</div></div>`};
-let key='';
+let key='',disp=[],tokT;
+function tokens(){const nu=key!==tokens.k;tokens.k=key;S.teams.forEach((t,i)=>{if(nu||disp[i]===undefined)disp[i]=S.ch[i].d?(t.pos-S.ch[i].d+N)%N:t.pos;else if((t.pos-disp[i]+N)%N>9)disp[i]=t.pos});
+  const place=()=>{const at={};S.teams.forEach((t,i)=>{const p=disp[i],[x,y]=cell(p),n=at[p]=(at[p]||0)+1,e=$('#k'+i);if(!e)return;e.style.left=(x+.16+((n-1)%5)*.17)/9*100+'%';e.style.top=(y+.83-Math.floor((n-1)/5)*.26)*20+'%'})};place();clearInterval(tokT);
+  tokT=setInterval(()=>{if(!$('#bd'))return clearInterval(tokT);let go=false;S.teams.forEach((t,i)=>{if(disp[i]!==t.pos){disp[i]=(disp[i]+1)%N;go=true}});place();if(!go)clearInterval(tokT)},260)}
 function draw(){if(!S||!$('#mn'))return;const p=S.phase,k=p+S.qi,fresh=k!==key;key=k;
   $('#on').innerHTML=`<i class="dot ${online?'on':''}"></i>${online?'Phones can connect':'No phone link: use this screen'}`;
   $('#ti').textContent=['lobby','won','final'].includes(p)?G().title:J()&&p==='shout'?'The seventh day':p==='intro'||isBoss()?'Goliath battle'+(p==='intro'||p==='shout'?'':`: question ${S.qi-nMain()+1}`):`Question ${S.qi+1}${J()?`  ·  first to ${LAPS} laps`:` of ${nMain()}`}`+(dbl()?'  ·  DOUBLE GOLD':'');
@@ -133,26 +195,33 @@ function draw(){if(!S||!$('#mn'))return;const p=S.phase,k=p+S.qi,fresh=k!==key;k
     S.teams.forEach((t,i)=>{const n=S.counts[i];put('#t'+i,tile(t,i,`<div class="step"><button data-h="ct" data-i="${i}" data-n="-1" aria-label="Fewer">−</button><span class="v">${n===undefined?'…':n}<small style="font-size:.5em"> / ${t.size}</small></span><button data-h="ct" data-i="${i}" data-n="1" aria-label="More">+</button></div>`,n===undefined?'':'done'))})}
   if(p==='chest'&&J()){M(`<div class="big" style="font-size:2em;text-align:center">March or charge?</div>`+grid);
     S.teams.forEach((t,i)=>{const c=S.ch[i];put('#t'+i,tile(t,i,c.st==='pick'?`<div class="v">${c.k} steps</div><div class="row"><button data-h="mv" data-i="${i}" data-c="march">March</button><button data-h="mv" data-i="${i}" data-c="charge">Charge</button></div>`:`<div style="font-size:2.4em;line-height:1.1">${{gold:'🏃',swap:'🚶',empty:'💥'}[c.type]||'😴'}</div><div class="r big" style="color:${{gold:'var(--gold)',swap:'var(--blue)',empty:'var(--red)'}[c.type]||'var(--soft)'}">${esc(c.txt)}</div>`,c.st==='done'?'done':''))})}
-  if(p==='chest'&&!J()){M(`<div class="big" style="font-size:2em;text-align:center">Open your chests!</div>`+grid);
+  if(p==='chest'&&B()){
+    M(`<div class="board" id="bd">${SP.map((_,i)=>{const[x,y]=cell(i);return `<div class="sp" id="s${i}" style="grid-column:${x+1};grid-row:${y+1}"></div>`}).join('')}<div class="mid2" style="--cols:${cols()}">${S.teams.map((_,i)=>`<div id="t${i}" style="display:grid;min-width:0;min-height:0"></div>`).join('')}</div>${S.teams.map((t,i)=>`<i class="tok" id="k${i}" style="border-color:${t.c}">${t.e}</i>`).join('')}</div>`);
+    SP.forEach((sp,i)=>{const b=S.bd[i],o=b&&S.teams[b.o];const e=$('#s'+i);e.style.setProperty('--c',o?o.c:sp.k?'#6a57b8':'transparent');e.style.setProperty('--g',sp.g?GR[sp.g][1]:'transparent');e.className='sp'+(sp.k?' spc':'');put('#s'+i,`<b>${sp.n}</b>`+(sp.k?`<span class="bi">${sp.e}</span>${sp.k==='feast'?`<small>Pot ${S.pot}</small>`:''}`:o?`<span class="bi">${LV[b.l]}<small>${o.e}</small></span><small>Gift ${gift(S.bd,i)}${paired(S.bd,i)?' ★':''}</small>`:`<small>Claim ${sp.c}</small>`))});
+    S.teams.forEach((t,i)=>{const c=S.ch[i];put('#t'+i,tile(t,i,`<div class="gold big">${t.g}${t.free?' 🕊️':''}${t.had?' ⛓️':''}</div>`+(c.st==='pick'?`<div class="row">${c.opts.map(d=>`<button data-h="rl" data-i="${i}" data-n="${d}">Move ${d}</button>`).join('')}</div>`:`<div class="r" style="color:${{gold:'var(--gold)',steal:'var(--red)',empty:'var(--red)',swap:'var(--blue)'}[c.type]||'var(--soft)'}">${esc(c.txt)}</div>`+(c.st!=='target'?'':c.act==='any'?`<div class="row">${c.list.slice(0,2).map(p=>`<button data-h="dc" data-i="${i}" data-n="${p}">⛪ ${SP[p].n}</button>`).join('')}<button data-h="dc" data-i="${i}" data-n="0">Save</button></div>`:`<div class="row"><button data-h="dc" data-i="${i}" data-n="1">${c.act==='share'?'Share':'Claim'}</button><button data-h="dc" data-i="${i}" data-n="0">Save</button></div>`)),c.st==='done'?'done':''))});
+    tokens()}
+  if(p==='chest'&&!J()&&!B()){M(`<div class="big" style="font-size:2em;text-align:center">Open your chests!</div>`+grid);
     S.teams.forEach((t,i)=>{const c=S.ch[i];put('#t'+i,tile(t,i,(c.k&&c.st!=='target'?chest(c.k,c.st!=='pick'&&c.type!=='empty',c.st==='pick'?'shake':''):'')+`<div class="r big" style="color:${{gold:'var(--gold)',steal:'var(--red)',swap:'var(--blue)'}[c.type]||'var(--soft)'}">${c.st==='pick'?TIER[c.k][0]+' chest':esc(c.txt)}</div>`+(c.st==='pick'?`<button data-h="op" data-i="${i}" style="font-size:.7em;padding:.2em .8em">Open here</button>`:c.st==='target'?`<div class="row">${S.teams.map((o,j)=>j===i?'':`<button data-h="tg" data-i="${i}" data-n="${j}" aria-label="${esc(o.n)}">${o.e}</button>`).join('')}${c.type==='swap'?`<button data-h="tg" data-i="${i}" data-n="-1">Keep</button>`:''}</div>`:''),c.st==='done'?'done':''))})}
   if(p==='score'&&J()){M(`<div class="jer"><div class="ring" id="rg">${jericho(false)}${S.teams.map((t,i)=>`<i id="r${i}" style="border-color:${t.c}">${t.e}</i>`).join('')}</div><div id="ln" style="display:grid;gap:1vh"></div></div>`);
     put('#ln',rank().map((i,k)=>{const t=S.teams[i];return `<div class="lane j" style="--c:${t.c}"><div class="n">${k+1}. ${t.e} ${esc(t.n)}</div><div class="track"><div class="bar" style="width:${Math.min(100,Math.round(t.g/(LAPS*LAP)*100))}%"></div></div><div class="g">${t.g>=LAPS*LAP?'Done!':'Lap '+(Math.floor(t.g/LAP)+1)}</div><button data-h="bo" data-i="${i}" class="${t.boost?'on':''}">${t.boost?'✓ +2 steps':'Quiet bonus'}</button></div>`}).join(''));
     if(fresh){const t0=performance.now(),k0=key;const f=n=>{if(key!==k0||!$('#rg'))return;const u=Math.min(1,(n-t0)/1800),z=1-(1-u)**3;S.teams.forEach((t,i)=>{const a=((t.p??t.g)+(t.g-(t.p??t.g))*z)/LAP*2*Math.PI-Math.PI/2,R=34+i%3*6,e=$('#r'+i);e.style.left=50+R*Math.cos(a)+'%';e.style.top=50+R*Math.sin(a)+'%'});if(u<1)requestAnimationFrame(f)};requestAnimationFrame(f)}}
-  if(p==='score'&&!J()){const mx=Math.max(1,...S.teams.map(t=>t.g));M(`<div id="ln" style="display:grid;gap:1.3vh"></div>`);
-    put('#ln',rank().map((i,k)=>{const t=S.teams[i];return `<div class="lane" style="--c:${t.c}"><div class="n">${k+1}. ${t.e} ${esc(t.n)}</div><div class="track"><div class="bar" style="width:${Math.round(t.g/mx*100)}%"></div></div><div class="g">${t.g}</div><button data-h="bo" data-i="${i}" class="${t.boost?'on':''}">${t.boost?'✓ Better chest':'Quiet bonus'}</button></div>`}).join(''))}
+  if(p==='score'&&!J()){const mx=Math.max(1,...S.teams.map(val));M(`<div id="ln" style="display:grid;gap:1.3vh"></div>`);
+    put('#ln',rank().map((i,k)=>{const t=S.teams[i];return `<div class="lane" style="--c:${t.c}"><div class="n">${k+1}. ${t.e} ${esc(t.n)}</div><div class="track"><div class="bar" style="width:${Math.round(val(t)/mx*100)}%"></div></div><div class="g">${val(t)}</div><button data-h="bo" data-i="${i}" class="${t.boost?'on':''}">${t.boost?(B()?'✓ +30 next':'✓ Better chest'):'Quiet bonus'}</button></div>`}).join(''))}
   if(p==='intro')M(`<div class="bossrow">${goliath('')}<div><h1 style="font-size:3.4em;color:var(--red)">Goliath is here!</h1><p style="font-size:1.6em">All teams fight together. Every right answer hits him.</p><p class="gold" style="font-size:1.6em"><b>Up to 250 gold per question. Anyone can still win!</b></p></div></div>`);
   if(p==='hit'){M(`<div class="bossrow">${goliath(S.hp<=0?'hit dead':'hit')}<div style="display:grid;gap:2vh"><h1 style="font-size:2.6em">${S.hp<=0?'He’s down!':`Hit for ${S.dmg}!`}</h1><div class="hp"><i style="width:${Math.min(100,S.hp+S.dmg)}%"></i></div><div>Goliath: ${S.hp} health left</div>${grid}</div></div>`);
     if(fresh)setTimeout(()=>{const b=$('.hp i');if(b)b.style.width=S.hp+'%'},300);S.teams.forEach((t,i)=>put('#t'+i,tile(t,i,`<div class="v gold">+${S.log[i][0]}</div><div class="r">${S.log[i][1]?'Perfect hit!':''}</div>`)))}
   if(p==='shout'&&J())M(`<div class="bossrow">${jericho(false,'shake2')}<div><h1 style="font-size:3em">${reached()?'Seven laps done!':'It’s the last lap!'}</h1><p style="font-size:1.8em">Blow your trumpets, then everyone together:<br><b class="gold" style="font-size:1.7em">SHOUT!</b></p></div></div>`);
   if(p==='won'&&J())M(`<div class="bossrow">${jericho(true)}<div><h1 style="font-size:3.4em;color:var(--gold)">The walls came down!</h1><p style="font-size:1.7em">God did what he promised. Now, which team marched the furthest?</p></div></div>`);
   if(p==='shout'&&!J())M(`<div class="bossrow">${goliath('')}<div><h1 style="font-size:3em">He’s wobbling!</h1><p style="font-size:1.8em">Everyone shout together to knock him down:<br><b class="gold" style="font-size:1.4em">“In the name of the Lord!”</b></p></div></div>`);
-  if(p==='won'&&!J())M(`<div class="bossrow">${goliath('dead')}<div><h1 style="font-size:3.6em;color:var(--gold)">Goliath is defeated!</h1><p style="font-size:1.7em">You did it together. Now, which team has the most gold?</p></div></div>`);
+  if(p==='won'&&B())M(`<div class="bossrow">${boardArt()}<div><h1 style="font-size:3.4em;color:var(--gold)">The pilgrimage is complete!</h1><p style="font-size:1.7em">We’ve added up every team’s talents, places and churches. Who used their talents best?</p></div></div>`);
+  if(p==='won'&&!J()&&!B())M(`<div class="bossrow">${goliath('dead')}<div><h1 style="font-size:3.6em;color:var(--gold)">Goliath is defeated!</h1><p style="font-size:1.7em">You did it together. Now, which team has the most gold?</p></div></div>`);
   if(p==='final'&&fresh){const r=rank(),o=[r[1],r[0],r[2]].filter(i=>i!==undefined),pos=i=>r.indexOf(i);
-    M(`<div class="pod">${o.map(i=>{const t=S.teams[i],k=pos(i);return `<div style="height:${[56,44,36][k]}vh;animation-delay:${[2.4,1.2,.2][k]}s"><span class="e">${t.e}</span><b style="font-size:1.7em;color:${t.c}">${esc(t.n)}</b><b class="gold" style="font-size:1.5em">${t.g} ${G().unit}</b><span style="font-size:1.3em">${ord(placeOf(S.teams,i))} place</span></div>`}).join('')}</div><p style="text-align:center;margin:0" class="soft">${r.slice(3).map((i,k)=>`${placeOf(S.teams,i)+1}. ${esc(S.teams[i].n)} ${S.teams[i].g}`).join(' &nbsp; ')}</p>${Array.from({length:40},()=>`<i class="conf" style="left:${rnd(0,99)}vw;background:${TEAMS[rnd(0,9)][2]};animation-duration:${rnd(3,7)}s;animation-delay:${rnd(2,6)}s"></i>`).join('')}`)}
+    M(`<div class="pod">${o.map(i=>{const t=S.teams[i],k=pos(i);return `<div style="height:${[56,44,36][k]}vh;animation-delay:${[2.4,1.2,.2][k]}s"><span class="e">${t.e}</span><b style="font-size:1.7em;color:${t.c}">${esc(t.n)}</b><b class="gold" style="font-size:1.5em">${val(t)} ${G().unit}</b><span style="font-size:1.3em">${ord(placeOf(S.teams,i))} place</span></div>`}).join('')}</div><p style="text-align:center;margin:0" class="soft">${r.slice(3).map((i,k)=>`${placeOf(S.teams,i)+1}. ${esc(S.teams[i].n)} ${val(S.teams[i])}`).join(' &nbsp; ')}</p>${Array.from({length:40},()=>`<i class="conf" style="left:${rnd(0,99)}vw;background:${TEAMS[rnd(0,9)][2]};animation-duration:${rnd(3,7)}s;animation-delay:${rnd(2,6)}s"></i>`).join('')}`)}
   foot()}
 function foot(){const p=S.phase,miss=S.teams.filter((_,i)=>S.counts[i]===undefined).length,open=Object.values(S.ch).filter(c=>c.st!=='done').length,on=S.teams.filter(t=>t.by).length;
   const JL=J()&&{count:['Get moving',miss?`Waiting for ${miss} ${miss===1?'team':'teams'}. A team left blank counts as 0.`:'All teams are in!'],chest:[open?'March the rest':'See the race',open?`${open} still choosing. March is safe. Charge is double or nothing.`:''],score:[reached()||S.qi+1>=Q.length?'The final shout':'Next question','Tap Quiet bonus to give the quietest team 2 extra steps next time.'],shout:['Bring the walls down!',''],won:['Show the winners','']}[p];
-  const L=JL||{lobby:['Start the game',`${on} of ${S.teams.length} phones in. Teams without a phone can be scored on this screen.`],ask:S.ends?['Skip the timer','Whisper with your team. Don’t show yet!']:['Start whisper time','Read the question out loud first.'],show:[S.cd>0?'Get ready…':'Reveal the answer','One arm up high, and keep it there.'],count:[isBoss()?'Attack!':'Get the chests',miss?`Waiting for ${miss} ${miss===1?'team':'teams'}. A team left blank counts as 0.`:'All teams are in!'],chest:[open?'Open the rest':'See the scores',open?`${open} still opening.`:tricky()?'':'Steals and swaps are coming soon…'],score:[S.qi+1>=nMain()?'Meet the boss':'Next question','Tap Quiet bonus for the quietest team to upgrade their next chest.'],intro:['Fight!',''],hit:[S.hp<=0?'Celebrate!':S.qi+1>=Q.length?'One last throw':'Next question',''],shout:['Knock him down!',''],won:['Show the winners',''],final:null}[p];
+  const BL=B()&&{count:['Move the teams',miss?`Waiting for ${miss} ${miss===1?'team':'teams'}. A team left blank counts as 0.`:'All teams are in!'],chest:[open?'Finish the round':'See the scores',open?`${open} still choosing. Own both places of one colour and visitors give double.`:'Scores count talents plus every place and church.'],score:[S.qi+1>=Q.length?'Finish the game':'Next question','Tap Quiet bonus to give the quietest team 30 extra talents next time.']}[p];
+  const L=JL||BL||{lobby:['Start the game',`${on} of ${S.teams.length} phones in. Teams without a phone can be scored on this screen.`],ask:S.ends?['Skip the timer','Whisper with your team. Don’t show yet!']:['Start whisper time','Read the question out loud first.'],show:[S.cd>0?'Get ready…':'Reveal the answer','One arm up high, and keep it there.'],count:[isBoss()?'Attack!':'Get the chests',miss?`Waiting for ${miss} ${miss===1?'team':'teams'}. A team left blank counts as 0.`:'All teams are in!'],chest:[open?'Open the rest':'See the scores',open?`${open} still opening.`:tricky()?'':'Steals and swaps are coming soon…'],score:[S.qi+1>=nMain()?'Meet the boss':'Next question','Tap Quiet bonus for the quietest team to upgrade their next chest.'],intro:['Fight!',''],hit:[S.hp<=0?'Celebrate!':S.qi+1>=Q.length?'One last throw':'Next question',''],shout:['Knock him down!',''],won:['Show the winners',''],final:null}[p];
   put('#ft',L?`<span class="soft">${L[1]}</span><button class="go" data-h="next">${L[0]}</button>`:`<span></span><button class="go" data-h="again">Back to all games</button>`)}
 
 /* ================= SETUP ================= */
@@ -175,7 +244,7 @@ function startPhone(room){me=store.get('me')||{id:Math.random().toString(36).sli
   phone()}
 function tell(o){pend={id:me.id,team:me.team,qi:P.qi,...o};pNet.send(pend);phone()}
 function check(){if(!pend)return;const t=P.teams[pend.team],c=P.ch[pend.team];
-  if(pend.t==='join'?t?.by===me.id&&t.size===pend.size:pend.qi!==P.qi||(pend.t==='count'?P.phase!=='count'||P.counts[pend.team]===pend.n:pend.t==='pick'?c?.st!=='pick':c?.st!=='target'))pend=null}
+  if(pend.t==='join'?t?.by===me.id&&t.size===pend.size:pend.qi!==P.qi||(pend.t==='count'?P.phase!=='count'||P.counts[pend.team]===pend.n:pend.t==='pick'?c?.st!=='pick':c?.st!=='target'||c.act!==pend.act))pend=null}
 function phone(){if(!$('#pm'))return;const pg=GAMES[P?.game]||GAMES.promised,pj=pg===GAMES.jericho,live=pOn&&Date.now()-seen<9000;const t=P&&P.teams[me.team],mine=t&&t.by===me.id;
   put('#pb',`<span>${t&&(mine||pend)?`${esc(t.e)} ${esc(t.n)}`:esc(SITE_NAME)}</span><span>${mine?`<span class="gold">${Number(t.g)} ${pg.unit}</span> `:''}<i class="dot ${live?'on':''}" style="margin:0 0 0 8px"></i></span>`);
   const W=(big,h,s='')=>put('#pm',`<div class="hug">${big}</div><h2>${h}</h2><div class="soft">${s}</div>`);
@@ -186,6 +255,16 @@ function phone(){if(!$('#pm'))return;const pg=GAMES[P?.game]||GAMES.promised,pj=
   if(p==='lobby')return put('#pm',`<div class="hug">${esc(t.e)}</div><h2>You’re leading the ${esc(t.n)}!</h2><div class="soft">${t.size} kids. Look at the big screen, we start soon.</div><button data-p="leave">Change team or number</button>`);
   if(p==='ask'||p==='show')return put('#pm',`<h2>${esc(P.q)}</h2><div style="text-align:left;display:grid;gap:8px">${P.a.map((a,i)=>`<div><b style="color:${HC[i]}">${SIGNS[i]}:</b> ${esc(a)}</div>`).join('')}</div><div class="soft">${p==='ask'?'Help your team whisper and agree.':'Arms up! Get ready to count.'}</div>`);
   if(p==='count'){const n=pend?.t==='count'?pend.n:P.counts[me.team];return put('#pm',`<div class="sign">${hand(P.r+1)}</div><h2>Count the <span style="color:${HC[P.r]}">${SIGNS[P.r].toLowerCase()}s</span></h2><div class="soft">If they’re facing you, that’s the arm on your ${P.r%2?'left':'right'}.</div><div class="soft">The answer was ${esc(P.a[P.r])}. How many of your kids got it right?</div><div class="nums">${Array.from({length:t.size+1},(_,i)=>`<button data-p="ct" data-n="${i}" class="${n===i?'on':''}">${i}</button>`).join('')}</div><div class="soft">${n===undefined?'':pend?'Sending…':'Sent! Tap another number to fix it.'}</div>`)}
+  if(p==='chest'&&c&&P.game==='pilgrim'){if(!c.k)return W(t.had?'⛓️':'😴',esc(c.txt),'Get ready for the next one!');
+    if(c.st==='pick'){const see=d=>{const q=(t.pos+d)%N,sp=SP[q],b=P.bd[q],o=b&&P.teams[b.o],ps=t.pos+d>=N,mate=sp.g&&SP.findIndex((x,k)=>k!==q&&x.g===sp.g),pr=sp.g&&!b&&P.bd[mate]?.o===me.team;
+        return `<b>${sp.n}</b><br><small>${sp.k?{start:'Rest and collect',prov:'Draw a Providence card',trial:t.free?'Draw a Trial card (you’re blessed)':'Draw a Trial card',share:'Share and be blessed',feast:`Win the pot: ${Number(P.pot)}`,hades:'Just visiting',gohades:t.free?'You’re blessed: safe':'Sent to Hades!'}[sp.k]:!b?(t.g+(ps?PASS:0)>=sp.c?`Free to claim for ${sp.c}`:`Costs ${sp.c}, too much for now`):b.o===me.team?'Your own place':t.free?'You’re blessed: free visit':`Give ${gift(P.bd,q)} to the ${esc(o.n)}`}${pr?'<br><span class="gold">★ Completes your colour pair!</span>':''}${ps?`<br>Pass the Nativity: +${PASS}`:''}</small>`};
+      return put('#pm',pend?`<h2>Moving…</h2>`:`<div class="soft">${esc(c.freed)}Your team earned ${Number(c.earn)} talents.</div><h2>${c.opts.length>1?'Pass the phone to a kid! Choose your move':'Pass the phone to a kid! Tap to move'}</h2>${c.opts.map(d=>`<button data-p="mv" data-c="${Number(d)}" class="mvb"><span class="die">${DICE[d]}</span><span>${see(Number(d))}</span></button>`).join('')}${c.opts.length<2?'<div class="soft">Get half your team right to choose between two moves.</div>':''}`)}
+    if(c.st==='target'){const sp=SP[c.at],low=P.teams[c.low],T=Number(t.g);
+      if(pend)return put('#pm',`<h2>One moment…</h2>`);
+      if(c.act==='share')return put('#pm',`<div class="hug">🍞</div><h2>Share 30 with the ${esc(low?.n)}?</h2><div class="soft">You’ll be blessed: the next gift, Trial or trip to Hades won’t cost you.</div><button class="go" data-p="tg" data-n="1">Share 30</button><button data-p="tg" data-n="0">Not now</button>`);
+      if(c.act==='build')return put('#pm',`<div class="hug">🚩</div><h2>Claim ${sp.n}?</h2><div class="soft"><b style="color:${GR[sp.g][1]}">${GR[sp.g][0]}</b><br>It costs ${Number(c.cost)}. You have ${T}. Teams that land here give you a gift.</div><button class="go" data-p="tg" data-n="1">Claim for ${Number(c.cost)}</button><button data-p="tg" data-n="0">Save our talents</button>`);
+      return put('#pm',`<div class="soft">${esc(c.txt)}</div><h2>Build on one of your places?</h2><div class="soft">You have ${T} talents.</div>${c.list.map(q=>{const b=P.bd[q];return b?`<button data-p="tg" data-n="${Number(q)}" class="mvb"><span class="die">⛪</span><span><b>${b.l===1?'Church':'Diocese'} at ${SP[q].n}</b><br><small>Costs ${upCost(q,b.l)}. Gift goes from ${gift(P.bd,q)} to ${gift({...P.bd,[q]:{o:b.o,l:b.l+1}},q)}</small></span></button>`:''}).join('')}<button data-p="tg" data-n="0">Save our talents</button>`)}
+    return W({gold:'🎉',steal:'🎁',swap:'🙂',empty:'😬'}[c.type]||'',esc(c.txt),`You have ${Number(t.g)} talents. Take the phone back, teacher!`)}
   if(p==='chest'&&c&&pj){if(!c.k)return W('😴','No steps this time','Get the next one!');
     if(c.st==='pick')return put('#pm',pend?`<h2>Off you go…</h2>`:`<h2>Pass the phone to a kid!</h2><button data-p="mv" data-c="march" style="background:#23618c;padding:18px"><span class="hug">🚶</span><br><b style="font-size:1.4em">March</b><br>Safe: ${Number(c.k)} steps</button><button data-p="mv" data-c="charge" style="background:#8c2f39;padding:18px"><span class="hug">🏃</span><br><b style="font-size:1.4em">Charge</b><br>Double or nothing: ${Number(c.k)*2} or 0</button>`);
     return W({gold:'🏃',swap:'🚶',empty:'💥'}[c.type]||'',esc(c.txt),'Take the phone back, teacher!')}
@@ -193,8 +272,9 @@ function phone(){if(!$('#pm'))return;const pg=GAMES[P?.game]||GAMES.promised,pj=
     if(c.st==='pick')return put('#pm',pend?`<h2>Opening…</h2>`:`<h2>Pass the phone to a kid!</h2><div class="soft">Pick one ${TIER[c.k]?.[0].toLowerCase()} chest</div><div class="chests">${[0,1,2].map(i=>`<button data-p="pick" aria-label="Chest ${i+1}">${chest(c.k,false)}</button>`).join('')}</div>`);
     if(c.st==='target')return put('#pm',pend?`<h2>Going…</h2>`:`<h2>${c.type==='steal'?'🖐️ Steal from who?':'🔄 Swap all your gold with who?'}</h2><div class="pick">${P.teams.map((o,i)=>i===me.team?'':`<button data-p="tg" data-n="${i}" style="--c:${esc(o.c)}">${esc(o.e)} ${esc(o.n)}<br><span class="gold">${Number(o.g)}</span></button>`).join('')}</div>${c.type==='swap'?`<button data-p="tg" data-n="-1">Keep our own gold</button>`:''}`);
     return W({gold:'💰',steal:'🖐️',swap:'🔄',empty:'🕸️'}[c.type]||'',esc(c.txt),'Take the phone back, teacher!')}
-  if(p==='final'){const k=placeOf(P.teams,me.team);return W(['🥇','🥈','🥉'][k]||'🎉',`You came ${ord(k)}!`,`${Number(t.g)} ${pg.unit}. Well played, ${esc(t.n)}!`)}
+  if(p==='final'){const k=placeOf(P.teams,me.team);return W(['🥇','🥈','🥉'][k]||'🎉',`You came ${ord(k)}!`,`${Number(val(t))} ${pg.unit}. Well played, ${esc(t.n)}!`)}
   if(pj&&(p==='shout'||p==='won'))return W('🎺',p==='won'?'The walls came down!':'Get ready to shout!','Look at the big screen.');
+  if(P.game==='pilgrim'&&p==='won')return W('⛪','The pilgrimage is complete!','Look at the big screen.');
   if(p==='intro'||p==='hit'||p==='shout'||p==='won')return W('⚔️',p==='won'?'Goliath is defeated!':'Goliath battle!','Look at the big screen.');
   W('👀','Look at the big screen',`You’re number ${placeOf(P.teams,me.team)+1} of ${P.teams.length}.`)}
 
@@ -202,8 +282,8 @@ function phone(){if(!$('#pm'))return;const pg=GAMES[P?.game]||GAMES.promised,pj=
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,n=Number(d.n),i=Number(d.i);
   if(d.h){b.blur();const h={setup(){if(d.g)cur=d.g;setupView()},home,edit:editView,join:joinCode,create(){startHost()},resume(){startHost(store.get('host'))},set(){setup[d.k]=n;store.set('setup',setup);setupView()},reset(){$('#tx').value=GAMES[cur].qs},saveq(){const v=$('#tx').value,r=parse(v);if(r.errs.length)return $('#er').textContent=r.errs[0];store.set('qs_'+cur,v);setupView()},
     next,mute(){mute=!mute;b.textContent=mute?'Sound off':'Sound on'},full(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()},quit(){if(confirm('End this game and go back to the start?')){store.set('host',null);location.reload()}},again(){store.set('host',null);location.reload()},
-    sz(){const t=S.teams[i];t.size=Math.max(1,Math.min(40,t.size+n));push()},ct(){const c=S.counts[i];setCount(i,c===undefined?(n>0?S.teams[i].size:0):c+n)},op(){openChest(i)},mv(){move(i,d.c)},tg(){target(i,n)},bo(){const v=!S.teams[i].boost;S.teams.forEach(t=>t.boost=false);S.teams[i].boost=v;if(v)sfx.coin();push()}}[d.h];h&&h()}
-  if(d.p){const h={sz(){size=Math.max(1,Math.min(40,size+n));phone()},team(){const o=P.teams[n],f=!!o.by&&o.by!==me.id;if(f&&!confirm(`Another phone has the ${o.n}. Take over?`))return;me.team=n;me.size=size;store.set('me',me);tell({t:'join',size,force:f})},leave(){me.team=-1;phone()},ct(){tell({t:'count',n})},pick(){tell({t:'pick'})},mv(){tell({t:'pick',c:d.c})},tg(){tell({t:'target',to:n})}}[d.p];h&&h()}});
+    sz(){const t=S.teams[i];t.size=Math.max(1,Math.min(40,t.size+n));push()},ct(){const c=S.counts[i];setCount(i,c===undefined?(n>0?S.teams[i].size:0):c+n)},op(){openChest(i)},mv(){move(i,d.c)},rl(){roll(i,n)},dc(){decide(i,n)},tg(){target(i,n)},bo(){const v=!S.teams[i].boost;S.teams.forEach(t=>t.boost=false);S.teams[i].boost=v;if(v)sfx.coin();push()}}[d.h];h&&h()}
+  if(d.p){const h={sz(){size=Math.max(1,Math.min(40,size+n));phone()},team(){const o=P.teams[n],f=!!o.by&&o.by!==me.id;if(f&&!confirm(`Another phone has the ${o.n}. Take over?`))return;me.team=n;me.size=size;store.set('me',me);tell({t:'join',size,force:f})},leave(){me.team=-1;phone()},ct(){tell({t:'count',n})},pick(){tell({t:'pick'})},mv(){tell({t:'pick',c:d.c})},tg(){tell({t:'target',to:n,act:P.ch[me.team]?.act})}}[d.p];h&&h()}});
 document.addEventListener('keydown',e=>{if(S&&(e.key===' '||e.key==='ArrowRight'||e.key==='PageDown')&&!e.repeat){e.preventDefault();$('#ft .go')?.click()}});
 addEventListener('hashchange',()=>location.reload());
 const hc=location.hash.slice(1).toUpperCase();/^[A-Z]{6}$/.test(hc)?startPhone(hc):home();
